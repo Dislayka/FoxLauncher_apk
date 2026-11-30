@@ -43,7 +43,7 @@ jobs:
               cp .github/workflows/main.yml "$RUNNER_TEMP/fox-backup/main.yml"
             fi
 
-            rsync -a --exclude='.git' "$PROJECT_DIR/" "$GITHUB_WORKSPACE/"
+            rsync -a --exclude='.git' --exclude='.github' "$PROJECT_DIR/" "$GITHUB_WORKSPACE/"
 
             mkdir -p .github/workflows
             if [ -f "$RUNNER_TEMP/fox-backup/main.yml" ]; then
