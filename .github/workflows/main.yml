@@ -63,15 +63,20 @@ jobs:
           # add_subdirectory(mojoexec/glfw/sdl). Restore the original
           # relative links to the dependency checkouts in the project root.
           mkdir -p app_mojo/src/main/jni
-          ln -s ../../../../mojoexec app_mojo/src/main/jni/mojoexec
-          ln -s ../../../../glfw app_mojo/src/main/jni/glfw
-          ln -s ../../../../sdl app_mojo/src/main/jni/sdl
+          for dep in mojoexec glfw sdl; do
+            link="app_mojo/src/main/jni/$dep"
+            if [ ! -d "$link" ]; then
+              rm -rf "$link"
+              ln -s "../../../../$dep" "$link"
+            fi
+            test -d "$link" || {
+              echo "Missing or broken JNI dependency link: $link"
+              exit 1
+            }
+          done
 
           echo "Native dependency links:"
           ls -la app_mojo/src/main/jni
-          test -d app_mojo/src/main/jni/mojoexec
-          test -d app_mojo/src/main/jni/glfw
-          test -d app_mojo/src/main/jni/sdl
 
       - name: Setup Java
         uses: actions/setup-java@v4
