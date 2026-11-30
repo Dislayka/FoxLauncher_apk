@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - fix/gradle-native-dependencies
 
 permissions:
   contents: read
