@@ -7,13 +7,41 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
 
     steps:
-      - name: Download source
-        uses: actions/checkout@v4
+      - name: Download source ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir source
+          gh release download v1.0 \
+            --repo "${{ github.repository }}" \
+            --pattern '*.zip' \
+            --dir source
+          unzip -q source/*.zip -d source
+
+      - name: Find project
+        id: project
+        run: |
+          DIR=$(find "$GITHUB_WORKSPACE/source" \
+            -name settings.gradle -printf '%h\n' | head -n 1)
+          echo "dir=$DIR" >> "$GITHUB_OUTPUT"
+          test -n "$DIR"
+
+      - name: Restore submodules
+        run: |
+          cd "${{ steps.project.outputs.dir }}"
+          rm -rf NoBlocklist glfw mojoexec sdl
+          git clone --depth 1 https://github.com/MojoLauncher/NoBlocklist NoBlocklist
+          git clone --depth 1 --recurse-submodules https://github.com/MojoLauncher/glfw glfw
+          git clone --depth 1 --recurse-submodules https://github.com/MojoLauncher/mojoexec mojoexec
+          git clone --depth 1 --recurse-submodules https://github.com/MojoLauncher/MojoSDL sdl
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -21,27 +49,15 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Download FoxLauncher ZIP
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          mkdir source
-          gh release download v1.0 --pattern '*.zip' --dir source
-          unzip -q source/*.zip -d source
-
       - name: Build APK
         run: |
-          GRADLE=$(find source -name gradlew -type f | head -n 1)
-          if [ -z "$GRADLE" ]; then
-            echo "Gradle wrapper not found"
-            exit 1
-          fi
-          cd "$(dirname "$GRADLE")"
+          cd "${{ steps.project.outputs.dir }}"
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew :app_mojo:assembleFullDebug --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: FoxLauncher-APK
-          path: source/**/build/outputs/apk/**/*.apk
+          path: source/**/app_mojo/build/outputs/apk/full/debug/*.apk
+          if-no-files-found: error
