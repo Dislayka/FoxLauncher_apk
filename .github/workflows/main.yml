@@ -63,6 +63,21 @@ jobs:
             echo "FoxLauncher source is already extracted."
           fi
 
+      - name: Apply FoxLauncher branding once
+        run: |
+          if [ ! -f .foxlauncher-branding-applied ]; then
+            chmod +x scripts/rebrand_fox.sh
+            ./scripts/rebrand_fox.sh
+            touch .foxlauncher-branding-applied
+            git add -A
+            if ! git diff --cached --quiet; then
+              git commit -m "Apply FoxLauncher branding [skip ci]"
+              git push origin HEAD:main
+            fi
+          else
+            echo "FoxLauncher branding is already applied."
+          fi
+
       - name: Restore native dependencies
         run: |
           rm -rf NoBlocklist mojoexec glfw sdl
