@@ -27,11 +27,12 @@ jobs:
             mkdir -p "$RUNNER_TEMP/fox-source"
             gh release download v1.0 \
               --repo "${{ github.repository }}" \
-              --pattern 'FoxLauncher-3_openjdk.zip' \
+              --pattern '*.zip' \
               --dir "$RUNNER_TEMP/fox-source"
 
-            unzip -q "$RUNNER_TEMP/fox-source/FoxLauncher-3_openjdk.zip" \
-              -d "$RUNNER_TEMP/fox-source/unpacked"
+            ZIP_FILE=$(find "$RUNNER_TEMP/fox-source" -maxdepth 1 -name '*.zip' | head -n 1)
+            test -n "$ZIP_FILE"
+            unzip -q "$ZIP_FILE" -d "$RUNNER_TEMP/fox-source/unpacked"
 
             PROJECT_DIR=$(find "$RUNNER_TEMP/fox-source/unpacked" \
               -name settings.gradle -printf '%h\n' | head -n 1)
