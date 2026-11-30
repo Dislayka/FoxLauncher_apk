@@ -1,0 +1,47 @@
+
+name: Build FoxLauncher APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download source
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Download FoxLauncher ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir source
+          gh release download v1.0 --pattern '*.zip' --dir source
+          unzip -q source/*.zip -d source
+
+      - name: Build APK
+        run: |
+          GRADLE=$(find source -name gradlew -type f | head -n 1)
+          if [ -z "$GRADLE" ]; then
+            echo "Gradle wrapper not found"
+            exit 1
+          fi
+          cd "$(dirname "$GRADLE")"
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FoxLauncher-APK
+          path: source/**/build/outputs/apk/**/*.apk
