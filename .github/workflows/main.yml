@@ -59,6 +59,20 @@ jobs:
             https://github.com/MojoLauncher/MojoSDL \
             sdl
 
+          # CMakeLists.txt is in app_mojo/src/main/jni and uses
+          # add_subdirectory(mojoexec/glfw/sdl). Restore the original
+          # relative links to the dependency checkouts in the project root.
+          mkdir -p app_mojo/src/main/jni
+          ln -s ../../../../mojoexec app_mojo/src/main/jni/mojoexec
+          ln -s ../../../../glfw app_mojo/src/main/jni/glfw
+          ln -s ../../../../sdl app_mojo/src/main/jni/sdl
+
+          echo "Native dependency links:"
+          ls -la app_mojo/src/main/jni
+          test -d app_mojo/src/main/jni/mojoexec
+          test -d app_mojo/src/main/jni/glfw
+          test -d app_mojo/src/main/jni/sdl
+
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
