@@ -1,8 +1,46 @@
+
+name: Build FoxLauncher APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Download source ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p source
+          gh release download v1.0 \
+            --repo "${{ github.repository }}" \
+            --pattern '*.zip' \
+            --dir source
+          unzip -q source/*.zip -d source
+
+      - name: Find project
+        id: project
+        run: |
+          DIR=$(find "$GITHUB_WORKSPACE/source" \
+            -name settings.gradle -printf '%h\n' | head -n 1)
+          echo "dir=$DIR" >> "$GITHUB_OUTPUT"
+          test -n "$DIR"
+
       - name: Restore submodules
         run: |
           cd "${{ steps.project.outputs.dir }}"
 
           rm -rf NoBlocklist
+          mkdir -p app_mojo/src/main/jni
+
           rm -rf app_mojo/src/main/jni/mojoexec
           rm -rf app_mojo/src/main/jni/glfw
           rm -rf app_mojo/src/main/jni/sdl
@@ -22,3 +60,22 @@
           git clone --depth 1 --recurse-submodules \
             https://github.com/MojoLauncher/MojoSDL \
             app_mojo/src/main/jni/sdl
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build APK
+        run: |
+          cd "${{ steps.project.outputs.dir }}"
+          chmod +x gradlew
+          ./gradlew :app_mojo:assembleFullDebug --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FoxLauncher-APK
+          path: source/**/app_mojo/build/outputs/apk/full/debug/*.apk
+          if-no-files-found: error
