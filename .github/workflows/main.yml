@@ -1,4 +1,3 @@
-
 name: Build FoxLauncher APK
 
 on:
@@ -8,42 +7,64 @@ on:
       - main
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
     runs-on: ubuntu-22.04
 
     steps:
-      - name: Download source ZIP
+      - name: Checkout FoxLauncher repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Extract source ZIP into repository
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p source
-          gh release download v1.0 \
-            --repo "${{ github.repository }}" \
-            --pattern '*.zip' \
-            --dir source
-          unzip -q source/*.zip -d source
+          if [ ! -f settings.gradle ]; then
+            mkdir -p "$RUNNER_TEMP/fox-source"
+            gh release download v1.0 \
+              --repo "${{ github.repository }}" \
+              --pattern 'FoxLauncher-3_openjdk.zip' \
+              --dir "$RUNNER_TEMP/fox-source"
 
-      - name: Find project
-        id: project
+            unzip -q "$RUNNER_TEMP/fox-source/FoxLauncher-3_openjdk.zip" \
+              -d "$RUNNER_TEMP/fox-source/unpacked"
+
+            PROJECT_DIR=$(find "$RUNNER_TEMP/fox-source/unpacked" \
+              -name settings.gradle -printf '%h\n' | head -n 1)
+            test -n "$PROJECT_DIR"
+
+            mkdir -p "$RUNNER_TEMP/fox-backup"
+            if [ -f .github/workflows/main.yml ]; then
+              cp .github/workflows/main.yml "$RUNNER_TEMP/fox-backup/main.yml"
+            fi
+
+            rsync -a --exclude='.git' "$PROJECT_DIR/" "$GITHUB_WORKSPACE/"
+
+            mkdir -p .github/workflows
+            if [ -f "$RUNNER_TEMP/fox-backup/main.yml" ]; then
+              cp "$RUNNER_TEMP/fox-backup/main.yml" .github/workflows/main.yml
+            fi
+
+            rm -f FoxLauncher-3_openjdk.zip
+
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            if ! git diff --cached --quiet; then
+              git commit -m "Extract FoxLauncher source into repository root"
+              git push origin HEAD:main
+            fi
+          else
+            echo "FoxLauncher source is already extracted."
+          fi
+
+      - name: Restore native dependencies
         run: |
-          DIR=$(find "$GITHUB_WORKSPACE/source" \
-            -name settings.gradle -printf '%h\n' | head -n 1)
-          echo "dir=$DIR" >> "$GITHUB_OUTPUT"
-          test -n "$DIR"
-
-      - name: Restore submodules
-        run: |
-          cd "${{ steps.project.outputs.dir }}"
-
-          rm -rf NoBlocklist
-          mkdir -p app_mojo/src/main/jni
-
-          rm -rf app_mojo/src/main/jni/mojoexec
-          rm -rf app_mojo/src/main/jni/glfw
-          rm -rf app_mojo/src/main/jni/sdl
+          rm -rf NoBlocklist mojoexec glfw sdl
 
           git clone --depth 1 \
             https://github.com/MojoLauncher/NoBlocklist \
@@ -51,15 +72,28 @@ jobs:
 
           git clone --depth 1 --recurse-submodules \
             https://github.com/MojoLauncher/mojoexec \
-            app_mojo/src/main/jni/mojoexec
+            mojoexec
 
           git clone --depth 1 --recurse-submodules \
             https://github.com/MojoLauncher/glfw \
-            app_mojo/src/main/jni/glfw
+            glfw
 
           git clone --depth 1 --recurse-submodules \
             https://github.com/MojoLauncher/MojoSDL \
-            app_mojo/src/main/jni/sdl
+            sdl
+
+          mkdir -p app_mojo/src/main/jni
+          for dep in mojoexec glfw sdl; do
+            link="app_mojo/src/main/jni/$dep"
+            if [ ! -d "$link" ]; then
+              rm -rf "$link"
+              ln -s "../../../../$dep" "$link"
+            fi
+            test -d "$link" || {
+              echo "Missing or broken JNI dependency link: $link"
+              exit 1
+            }
+          done
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -69,7 +103,6 @@ jobs:
 
       - name: Build APK
         run: |
-          cd "${{ steps.project.outputs.dir }}"
           chmod +x gradlew
           ./gradlew :app_mojo:assembleFullDebug --stacktrace
 
@@ -77,5 +110,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: FoxLauncher-APK
-          path: source/**/app_mojo/build/outputs/apk/full/debug/*.apk
+          path: app_mojo/build/outputs/apk/full/debug/*.apk
           if-no-files-found: error
