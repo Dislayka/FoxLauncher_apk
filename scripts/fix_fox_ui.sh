@@ -161,7 +161,7 @@ s = p.read_text(encoding="utf-8")
 line = "import android.graphics.drawable.ColorDrawable;"
 if line not in s:
     import re
-    match = re.search(r"(?m)^package\\s+[A-Za-z0-9_.]+\\s*;", s)
+    match = re.search(r"(?m)^package\s+[A-Za-z0-9_.]+\s*;", s)
     if not match:
         raise SystemExit("Could not locate Java package declaration in mcVersionSpinner.java")
     s = s[:match.end()] + "\n\n" + line + s[match.end():]
