@@ -149,6 +149,14 @@ for p in root.glob("values*/strings.xml"):
     p.write_text(s, encoding="utf-8")
 PY
 
+
+# The version dropdown uses ColorDrawable for its black popup background.
+SPINNER="app_mojo/src/main/java/com/kdt/mcgui/mcVersionSpinner.java"
+if [ -f "$SPINNER" ] && ! grep -q '^import android.graphics.drawable.ColorDrawable;' "$SPINNER"; then
+  sed -i '/^package .*;/a\\
+import android.graphics.drawable.ColorDrawable;' "$SPINNER"
+fi
+
 git add -A
 if ! git diff --cached --quiet; then
   git config user.name "github-actions[bot]"
