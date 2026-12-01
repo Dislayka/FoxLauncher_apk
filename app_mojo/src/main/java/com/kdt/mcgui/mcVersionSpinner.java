@@ -7,6 +7,8 @@ mport android.graphics.drawable.ColorDrawable;
 mport android.graphics.drawable.ColorDrawable;
 package com.kdt.mcgui;
 
+import android.graphics.drawable.ColorDrawable;
+
 mport android.graphics.drawable.ColorDrawable;
 
 mport android.graphics.drawable.ColorDrawable;
