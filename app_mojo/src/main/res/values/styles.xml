@@ -16,7 +16,18 @@
         <item name="switchStyle">@style/FoxLauncher.Switch</item>
         <item name="buttonStyle">@style/FoxLauncher.Button</item>
         <item name="android:buttonStyleToggle">@style/FoxLauncher.Button.Toggle</item>
-    </style>
+    
+        <item name="colorPrimary">#FF8A00</item>
+        <item name="colorPrimaryDark">#000000</item>
+        <item name="colorAccent">#FF8A00</item>
+        <item name="android:colorAccent">#FF8A00</item>
+        <item name="colorControlActivated">#FF8A00</item>
+        <item name="android:colorControlActivated">#FF8A00</item>
+        <item name="colorControlHighlight">#66FF8A00</item>
+        <item name="android:colorControlHighlight">#66FF8A00</item>
+        <item name="colorButtonNormal">#242424</item>
+        <item name="android:windowBackground">@color/background_app</item>
+        <item name="android:colorBackground">@color/background_app</item></style>
 
     <style name="FoxLauncher.AppTheme" parent="FoxLauncher"/>
 
