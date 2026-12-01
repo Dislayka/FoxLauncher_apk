@@ -160,10 +160,11 @@ p = Path(sys.argv[1])
 s = p.read_text(encoding="utf-8")
 line = "import android.graphics.drawable.ColorDrawable;"
 if line not in s:
-    first, sep, rest = s.partition("\n")
-    if not sep or not first.startswith("package "):
+    import re
+    match = re.search(r"(?m)^package\\s+[A-Za-z0-9_.]+\\s*;", s)
+    if not match:
         raise SystemExit("Could not locate Java package declaration in mcVersionSpinner.java")
-    s = first + "\n\n" + line + "\n" + rest.lstrip("\n")
+    s = s[:match.end()] + "\n\n" + line + s[match.end():]
 p.write_text(s, encoding="utf-8")
 PYIMPORT
 fi
