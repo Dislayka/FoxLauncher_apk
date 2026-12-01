@@ -106,7 +106,7 @@ for layout in [root / "layout/activity_mojo_ui.xml",
         layout.write_text(s, encoding="utf-8")
 
 # Remove the shortcut listener and its view binding from the activity.
-activity = root / "java/git/artdeell/mojo/LauncherActivity.java"
+activity = Path("app_mojo/src/main/java/git/artdeell/mojo/LauncherActivity.java")
 s = activity.read_text(encoding="utf-8")
 for line in [
     "import android.view.View;\n",
