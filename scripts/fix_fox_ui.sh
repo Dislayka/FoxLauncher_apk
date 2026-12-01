@@ -152,9 +152,20 @@ PY
 
 # The version dropdown uses ColorDrawable for its black popup background.
 SPINNER="app_mojo/src/main/java/com/kdt/mcgui/mcVersionSpinner.java"
-if [ -f "$SPINNER" ] && ! grep -q '^import android.graphics.drawable.ColorDrawable;' "$SPINNER"; then
-  sed -i '/^package .*;/a\\
-import android.graphics.drawable.ColorDrawable;' "$SPINNER"
+if [ -f "$SPINNER" ]; then
+  python3 - "$SPINNER" <<'PYIMPORT'
+from pathlib import Path
+import sys
+p = Path(sys.argv[1])
+s = p.read_text(encoding="utf-8")
+line = "import android.graphics.drawable.ColorDrawable;"
+if line not in s:
+    first, sep, rest = s.partition("\n")
+    if not sep or not first.startswith("package "):
+        raise SystemExit("Could not locate Java package declaration in mcVersionSpinner.java")
+    s = first + "\n\n" + line + "\n" + rest.lstrip("\n")
+p.write_text(s, encoding="utf-8")
+PYIMPORT
 fi
 
 git add -A
