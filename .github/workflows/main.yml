@@ -117,6 +117,11 @@ jobs:
           chmod +x scripts/fix_fox_ui.sh
           ./scripts/fix_fox_ui.sh
 
+      - name: Fix remaining FoxLauncher profile and popup UI
+        run: |
+          chmod +x scripts/fix_fox_ui_followup.sh
+          ./scripts/fix_fox_ui_followup.sh
+
       - name: Restore native dependencies
         run: |
           rm -rf NoBlocklist mojoexec glfw sdl
