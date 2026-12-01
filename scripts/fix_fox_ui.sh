@@ -90,7 +90,7 @@ def patch_styles(s):
         raise SystemExit("FoxLauncher base theme style not found")
     body = match.group(2)
     # Strip legacy switch-thumb attributes left by earlier builds; Android marks them private.
-    body = re.sub(r"\\s*<item name=\"(?:android:)?colorSwitchThumbNormal\">.*?</item>", "", body)
+    body = re.sub(r"\s*<item name=\"(?:android:)?colorSwitchThumbNormal\">.*?</item>", "", body)
     for name, value in items.items():
         pattern = rf'(<item name="{re.escape(name)}">).*?(</item>)'
         if re.search(pattern, body):
