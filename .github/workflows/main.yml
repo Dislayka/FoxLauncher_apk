@@ -119,6 +119,7 @@ jobs:
 
       - name: Fix remaining FoxLauncher profile and popup UI
         run: |
+          echo "Applying idempotent profile icon, popup color and spacing fixes."
           chmod +x scripts/fix_fox_ui_followup.sh
           ./scripts/fix_fox_ui_followup.sh
 
