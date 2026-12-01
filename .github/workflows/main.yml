@@ -156,9 +156,22 @@ jobs:
           chmod +x gradlew
           ./gradlew :app_mojo:assembleFullDebug --stacktrace
 
-      - name: Upload APK
+      - name: Publish direct APK release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK=$(find app_mojo/build/outputs/apk/full/debug -maxdepth 1 -type f -name '*.apk' | head -n 1)
+          test -n "$APK"
+          cp "$APK" FoxLauncher.apk
+          TAG="foxlauncher-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
+          gh release create "$TAG" "FoxLauncher.apk#FoxLauncher.apk" \
+            --title "FoxLauncher build ${GITHUB_RUN_NUMBER}" \
+            --notes "Automated FoxLauncher build. This APK is debug-signed for testing; it is not a production-signed release." \
+            --prerelease
+
+      - name: Keep build artifact backup
         uses: actions/upload-artifact@v4
         with:
-          name: FoxLauncher-APK
-          path: app_mojo/build/outputs/apk/full/debug/*.apk
+          name: FoxLauncher-APK-backup
+          path: FoxLauncher.apk
           if-no-files-found: error
