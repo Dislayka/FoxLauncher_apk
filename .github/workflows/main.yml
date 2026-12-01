@@ -78,6 +78,17 @@ jobs:
             echo "FoxLauncher branding is already applied."
           fi
 
+      - name: Finish FoxLauncher theme variants
+        run: |
+          find app_mojo/src/main/res -path '*/values*/styles.xml' -exec sed -i 's/MojoLauncher/FoxLauncher/g' {} +
+          git add -A
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Finish FoxLauncher theme rebrand [skip ci]"
+            git push origin HEAD:main
+          fi
+
       - name: Restore native dependencies
         run: |
           rm -rf NoBlocklist mojoexec glfw sdl
