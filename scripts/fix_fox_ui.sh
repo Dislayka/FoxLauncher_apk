@@ -157,14 +157,25 @@ if [ -f "$SPINNER" ]; then
 from pathlib import Path
 import sys
 p = Path(sys.argv[1])
-s = p.read_text(encoding="utf-8")
-line = "import android.graphics.drawable.ColorDrawable;"
-if line not in s:
-    import re
-    match = re.search(r"(?m)^package\s+[A-Za-z0-9_.]+\s*;", s)
-    if not match:
-        raise SystemExit("Could not locate Java package declaration in mcVersionSpinner.java")
-    s = s[:match.end()] + "\n\n" + line + s[match.end():]
+lines = p.read_text(encoding="utf-8").splitlines()
+# Remove any previous/malformed copies, then add exactly one valid import.
+lines = [line for line in lines if line.strip() not in (
+    "import android.graphics.drawable.ColorDrawable;",
+    "mport android.graphics.drawable.ColorDrawable;"
+)]
+package_index = next((i for i, line in enumerate(lines)
+                      if line.strip().startswith("package ") and line.strip().endswith(";")), None)
+if package_index is None:
+    raise SystemExit("Could not locate Java package declaration in mcVersionSpinner.java")
+lines.insert(package_index + 1, "")
+lines.insert(package_index + 2, "import android.graphics.drawable.ColorDrawable;")
+s = "\n".join(lines) + "\n"
+needle = "mPopupWindow = new PopupWindow(mListView, MATCH_PARENT, getContext().getResources().getDimensionPixelOffset(R.dimen._184sdp));"
+popup_fix = needle + "\n        mPopupWindow.setBackgroundDrawable(new ColorDrawable(0xFF000000));"
+if popup_fix not in s:
+    if needle not in s:
+        raise SystemExit("Could not locate version popup constructor")
+    s = s.replace(needle, popup_fix, 1)
 p.write_text(s, encoding="utf-8")
 PYIMPORT
 fi
