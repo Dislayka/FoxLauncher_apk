@@ -80,6 +80,10 @@ def patch_styles(s):
         "colorControlHighlight": "#66FF8A00",
         "android:colorControlHighlight": "#66FF8A00",
         "colorButtonNormal": "#242424",
+        "colorControlNormal": "#FF8A00",
+        "android:colorControlNormal": "#FF8A00",
+        "colorSwitchThumbNormal": "#FF8A00",
+        "android:colorSwitchThumbNormal": "#FF8A00",
         "android:windowBackground": "@color/background_app",
         "android:colorBackground": "@color/background_app",
     }
@@ -95,6 +99,17 @@ def patch_styles(s):
             body += f'\n        <item name="{name}">{value}</item>'
     return s[:match.start(2)] + body + s[match.end(2):]
 patch(root / "values/styles.xml", patch_styles)
+
+# The Play button uses a custom 9-patch background; tint it explicitly orange.
+play_button = Path("app_mojo/src/main/java/com/kdt/mcgui/MineButton.java")
+s = play_button.read_text(encoding="utf-8")
+needle = "setBackground(ResourcesCompat.getDrawable(getResources(), R.drawable.mine_button_background, null));"
+tint = needle + "\n\t\tsetBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(255, 138, 0)));"
+if tint not in s:
+    if needle not in s:
+        raise SystemExit("MineButton background initialization not found")
+    s = s.replace(needle, tint, 1)
+play_button.write_text(s, encoding="utf-8")
 
 # Remove the extra top-right sliders/settings shortcut in both orientations.
 for layout in [root / "layout/activity_mojo_ui.xml",
