@@ -1,10 +1,11 @@
 package com.kdt.mcgui;
 
+import android.graphics.drawable.ColorDrawable;
+
 import static android.view.ViewGroup.LayoutParams.MATCH_PARENT;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
-import android.graphics.drawable.ColorDrawable;
 import android.os.Build;
 import android.transition.Slide;
 import android.transition.Transition;
