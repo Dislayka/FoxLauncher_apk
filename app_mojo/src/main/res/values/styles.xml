@@ -29,9 +29,7 @@
         <item name="android:windowBackground">@color/background_app</item>
         <item name="android:colorBackground">@color/background_app</item>
         <item name="colorControlNormal">#FF8A00</item>
-        <item name="android:colorControlNormal">#FF8A00</item>
-        <item name="colorSwitchThumbNormal">#FF8A00</item>
-        <item name="android:colorSwitchThumbNormal">#FF8A00</item></style>
+        <item name="android:colorControlNormal">#FF8A00</item></style>
 
     <style name="FoxLauncher.AppTheme" parent="FoxLauncher"/>
 
