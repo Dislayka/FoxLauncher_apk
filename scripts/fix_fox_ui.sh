@@ -200,5 +200,6 @@ if ! git diff --cached --quiet; then
   git config user.name "github-actions[bot]"
   git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
   git commit -m "Fix FoxLauncher icon and orange-black UI [skip ci]"
+  git pull --rebase origin main
   git push origin HEAD:main
 fi
