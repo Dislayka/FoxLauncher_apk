@@ -83,7 +83,6 @@ def patch_styles(s):
         "colorControlNormal": "#FF8A00",
         "android:colorControlNormal": "#FF8A00",
         "colorSwitchThumbNormal": "#FF8A00",
-        "android:colorSwitchThumbNormal": "#FF8A00",
         "android:windowBackground": "@color/background_app",
         "android:colorBackground": "@color/background_app",
     }
