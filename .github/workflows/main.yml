@@ -78,6 +78,29 @@ jobs:
             echo "FoxLauncher branding is already applied."
           fi
 
+      - name: Restore complete default strings
+        run: |
+          git show a2bc1b3d2783722d645b5e9e5ec8a997166a7f9d:app_mojo/src/main/res/values/strings.xml > /tmp/fox-default-strings.xml
+          cp /tmp/fox-default-strings.xml app_mojo/src/main/res/values/strings.xml
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("app_mojo/src/main/res/values/strings.xml")
+          s = p.read_text()
+          s = s.replace("MJLauncher", "FoxLauncher")
+          s = s.replace('<string name="app_short_name">MJLauncher</string>', '<string name="app_short_name">FoxLauncher</string>')
+          s = s.replace('<string name="mcl_tab_wiki">Wiki</string>', '<string name="mcl_tab_wiki">Settings</string>')
+          s = s.replace('<string name="mcl_button_social_media">Discord</string>', '<string name="mcl_button_social_media">Telegram</string>')
+          s = s.replace("https://discord.gg/VHdwQFsaGX", "https://t.me/foxLauncher_news")
+          p.write_text(s)
+          PY
+          git add app_mojo/src/main/res/values/strings.xml
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Restore complete Android string resources [skip ci]"
+            git push origin HEAD:main
+          fi
+
       - name: Finish FoxLauncher theme variants
         run: |
           find app_mojo/src/main/res -path '*/values*/styles.xml' -exec sed -i 's/MojoLauncher/FoxLauncher/g' {} +
