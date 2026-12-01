@@ -166,6 +166,7 @@ public class mcVersionSpinner extends ExtendedTextView {
 
         mPopupWindow = new PopupWindow(mListView, MATCH_PARENT, getContext().getResources().getDimensionPixelOffset(R.dimen._184sdp));
         mPopupWindow.setElevation(5);
+        mPopupWindow.setBackgroundDrawable(new ColorDrawable(android.graphics.Color.BLACK));
         mPopupWindow.setClippingEnabled(false);
 
         // Block clicking outside of the popup window
