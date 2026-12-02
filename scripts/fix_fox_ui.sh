@@ -165,6 +165,26 @@ for p in root.glob("values*/strings.xml"):
 PY
 
 
+# Recolor every launcher vector icon to Fox orange. Keep Microsoft/provider logos intact.
+python3 - <<'PYICONS'
+from pathlib import Path
+import re
+root = Path("app_mojo/src/main/res")
+for p in root.glob("drawable*/*.xml"):
+    if p.name.startswith("ic_auth_") or p.name.startswith("ic_launcher"):
+        continue
+    s = p.read_text(encoding="utf-8")
+    if "<vector" not in s:
+        continue
+    # Vector drawables with explicit white/blue tints otherwise bypass theme accents.
+    if re.search(r'android:tint="[^"]+"', s):
+        s = re.sub(r'android:tint="[^"]+"', 'android:tint="#FF8A00"', s)
+    else:
+        s = re.sub(r'(<vector\\b)', r'\\1 android:tint="#FF8A00"', s, count=1)
+    p.write_text(s, encoding="utf-8")
+PYICONS
+
+
 # The version dropdown uses ColorDrawable for its black popup background.
 SPINNER="app_mojo/src/main/java/com/kdt/mcgui/mcVersionSpinner.java"
 if [ -f "$SPINNER" ]; then
