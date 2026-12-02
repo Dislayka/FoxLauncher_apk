@@ -180,7 +180,7 @@ for p in root.glob("drawable*/*.xml"):
     if re.search(r'android:tint="[^"]+"', s):
         s = re.sub(r'android:tint="[^"]+"', 'android:tint="#FF8A00"', s)
     else:
-        s = re.sub(r'(<vector\\b)', r'\\1 android:tint="#FF8A00"', s, count=1)
+        s = re.sub(r'(<vector\b)', r'\1 android:tint="#FF8A00"', s, count=1)
     p.write_text(s, encoding="utf-8")
 PYICONS
 
