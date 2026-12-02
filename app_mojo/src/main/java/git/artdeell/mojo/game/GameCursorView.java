@@ -40,8 +40,9 @@ public class GameCursorView extends View implements PlatformCursorImplementor {
     public GameCursorView(Context context, AttributeSet attrs, int defStyleAttr, int defStyleRes) {
         super(context, attrs, defStyleAttr, defStyleRes);
         cursorDrawable = ContextCompat.getDrawable(context, R.drawable.ic_mouse_pointer);
-        assert cursorDrawable != null;
-        cursorDrawable.setBounds(0, 0, 36, 54);
+        if (cursorDrawable != null) {
+            cursorDrawable.setBounds(0, 0, 36, 54);
+        }
     }
 
     @Override
@@ -54,7 +55,9 @@ public class GameCursorView extends View implements PlatformCursorImplementor {
         PlatformCursor cursor = Platform.getCursor();
         canvas.scale(mouseScale, mouseScale);
         if (cursor == null) {
-            cursorDrawable.draw(canvas);
+            if (cursorDrawable != null) {
+                cursorDrawable.draw(canvas);
+            }
         } else {
             canvas.drawBitmap(cursor.bitmap, -cursor.hotX, -cursor.hotY, customCursorPaint);
         }
