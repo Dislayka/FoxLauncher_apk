@@ -2,6 +2,8 @@ package git.artdeell.mojo.game;
 
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Paint;
 import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
@@ -22,6 +24,7 @@ import git.artdeell.mojo.R;
 public class GameCursorView extends View implements PlatformCursorImplementor {
     private final Paint customCursorPaint = new Paint();
     private final Drawable cursorDrawable;
+    private final Bitmap cursorBitmap;
     private boolean noDraw = false;
     private float mouseScale = 1f;
 
@@ -40,6 +43,7 @@ public class GameCursorView extends View implements PlatformCursorImplementor {
     public GameCursorView(Context context, AttributeSet attrs, int defStyleAttr, int defStyleRes) {
         super(context, attrs, defStyleAttr, defStyleRes);
         cursorDrawable = ContextCompat.getDrawable(context, R.drawable.ic_mouse_pointer);
+        cursorBitmap = BitmapFactory.decodeResource(context.getResources(), R.drawable.ic_mouse_pointer);
         if (cursorDrawable != null) {
             cursorDrawable.setBounds(0, 0, 36, 54);
         }
@@ -57,6 +61,8 @@ public class GameCursorView extends View implements PlatformCursorImplementor {
         if (cursor == null) {
             if (cursorDrawable != null) {
                 cursorDrawable.draw(canvas);
+            } else if (cursorBitmap != null) {
+                canvas.drawBitmap(cursorBitmap, null, new android.graphics.Rect(0, 0, 36, 54), customCursorPaint);
             }
         } else {
             canvas.drawBitmap(cursor.bitmap, -cursor.hotX, -cursor.hotY, customCursorPaint);
